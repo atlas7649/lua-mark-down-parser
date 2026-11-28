@@ -33,7 +33,7 @@ local function is_table_separator(row_text)
         local pipe = inner:find("|", pos, true)
         local cell = pipe and inner:sub(pos, pipe - 1) or inner:sub(pos)
         local trimmed = cell:match("^%s*(.-)%s*$")
-        if not trimmed or not trimmed:match("^:?-+:?$") then
+        if not trimmed or not trimmed:match("^:?---+:?$") then
             return false
         end
         if not pipe then
