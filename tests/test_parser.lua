@@ -108,4 +108,13 @@ assert_eq(parser.inline("a\r\nb"), "a\nb")
 assert_eq(parser.inline("``a`"), "``a`")
 assert_eq(parser.inline("```"), "```")
 
+assert_eq(parser.parse("3. three\n4. four"), "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>")
+assert_eq(parser.parse("1. one"), "<ol>\n<li>one</li>\n</ol>")
+
+local not_table = parser.parse("| a | b |\n|--|--|\n| 1 | 2 |")
+assert_eq(not_table, "<p>| a | b |</p>\n<p>|--|--|</p>\n<p>| 1 | 2 |</p>")
+
+local indented_not_list = parser.parse("    - item")
+assert_eq(indented_not_list, "<pre><code>\n- item\n</code></pre>")
+
 print("all parser tests passed")

@@ -461,6 +461,11 @@ function parser.parse(text)
             local content = ul_match or ol_match
             content = content:gsub("^%s+", ""):gsub("%s+$", "")
 
+            local ol_start = nil
+            if current_type == "ol" then
+                ol_start = tonumber(line:match("^%s*(%d+)%.") or "")
+            end
+
             -- Close any open blockquote before starting a list.
             while quote_depth > 0 do
                 table.insert(html, "</blockquote>")
@@ -491,7 +496,11 @@ function parser.parse(text)
                     block_type = nil
                     fence_length = nil
                 end
-                table.insert(html, "<" .. current_type .. ">")
+                if current_type == "ol" and ol_start and ol_start ~= 1 then
+                    table.insert(html, string.format('<ol start="%d">', ol_start))
+                else
+                    table.insert(html, "<" .. current_type .. ">")
+                end
                 in_list = true
                 list_type = current_type
             end
