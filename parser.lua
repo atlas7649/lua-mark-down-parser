@@ -106,7 +106,9 @@ local function inline_render(text)
                 local token = "__CODE" .. code_index .. "__"
                 code_spans[token] = "<code style='white-space: pre;'>" .. code .. "</code>"
                 extracted[#extracted + 1] = token
-                i = closing_start + closing_len
+                -- Only consume the opening run's worth of backticks from the
+                -- closing run; any surplus backticks remain literal text.
+                i = closing_start + open_len
             else
                 -- No matching closing run: keep the whole opening run literal so
                 -- its backticks cannot accidentally open a shorter code span.
