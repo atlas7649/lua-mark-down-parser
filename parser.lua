@@ -107,8 +107,13 @@ local function inline_render(text)
                 code_spans[token] = "<code style='white-space: pre;'>" .. code .. "</code>"
                 extracted[#extracted + 1] = token
                 -- Only consume the opening run's worth of backticks from the
-                -- closing run; any surplus backticks remain literal text.
-                i = closing_start + open_len
+                -- closing run; any surplus backticks remain literal text and
+                -- must not be reinterpreted as code delimiters.
+                local surplus = closing_len - open_len
+                if surplus > 0 then
+                    extracted[#extracted + 1] = res:sub(closing_start + open_len, closing_start + closing_len - 1)
+                end
+                i = closing_start + closing_len
             else
                 -- No matching closing run: keep the whole opening run literal so
                 -- its backticks cannot accidentally open a shorter code span.
