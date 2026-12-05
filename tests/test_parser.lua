@@ -39,6 +39,15 @@ assert_contains(fenced, "<pre><code class=\"\">")
 assert_contains(fenced, "hello")
 assert_contains(fenced, "world")
 
+local tilde_fenced = parser.parse("~~~\nhello\nworld\n~~~")
+assert_contains(tilde_fenced, "<pre><code class=\"\">")
+assert_contains(tilde_fenced, "hello")
+assert_contains(tilde_fenced, "world")
+
+local tilde_lang_fence = parser.parse("~~~lua\nvalue\n~~~")
+assert_contains(tilde_lang_fence, "<pre><code class=\"lua\">")
+assert_contains(tilde_lang_fence, "value")
+
 local indented = parser.parse("    hello\n    world")
 assert_contains(indented, "<pre><code>")
 assert_contains(indented, "hello")

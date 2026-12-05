@@ -242,12 +242,14 @@ function parser.parse(text)
     local quote_depth = 0
     local block_type = nil -- 'fenced' or 'indented'
     local fence_length = nil
+    local fence_char = nil
 
     local function close_blocks()
         if block_type then
             table.insert(html, "</code></pre>")
             block_type = nil
             fence_length = nil
+            fence_char = nil
         end
         if in_list then
             table.insert(html, "</" .. list_type .. ">")
@@ -265,6 +267,7 @@ function parser.parse(text)
             table.insert(html, "</code></pre>")
             block_type = nil
             fence_length = nil
+            fence_char = nil
         end
         if in_list then
             table.insert(html, "</" .. list_type .. ">")
@@ -279,22 +282,27 @@ function parser.parse(text)
 
         -- Fenced Code Block
         local fence_leading, fence_ticks = line:match("^(%s*)(```+)")
+        if not fence_ticks then
+            fence_leading, fence_ticks = line:match("^(%s*)(~~~+)")
+        end
         if fence_leading and #fence_leading <= 3 and fence_ticks then
             if block_type == "fenced" then
                 local rest = line:sub(#fence_leading + #fence_ticks + 1)
-                if #fence_leading <= 3 and rest:match("^%s*$") and #fence_ticks >= (fence_length or 3) then
+                if #fence_leading <= 3 and rest:match("^%s*$") and #fence_ticks >= (fence_length or 3) and fence_ticks:sub(1, 1) == fence_char then
                     table.insert(html, "</code></pre>")
                     block_type = nil
                     fence_length = nil
+                    fence_char = nil
                 else
                     table.insert(html, html_escape(line))
                 end
             else
                 close_blocks()
-                local lang = line:match("^%s*```+%s*(%S*)") or ""
+                local lang = line:match("^%s*" .. fence_ticks .. "%s*(%S*)") or ""
                 table.insert(html, string.format("<pre><code class=\"%s\">", html_escape(lang)))
                 block_type = "fenced"
                 fence_length = #fence_ticks
+                fence_char = fence_ticks:sub(1, 1)
             end
             goto continue
         end
@@ -305,6 +313,8 @@ function parser.parse(text)
                 close_blocks()
                 table.insert(html, "<pre><code>")
                 block_type = "indented"
+                fence_length = nil
+                fence_char = nil
             end
             local content = line:match("^    (.-)$") or line:match("^\t(.-)$") or ""
             table.insert(html, html_escape(content))
@@ -313,6 +323,7 @@ function parser.parse(text)
             table.insert(html, "</code></pre>")
             block_type = nil
             fence_length = nil
+            fence_char = nil
         end
 
         if block_type == "indented" and not line:match("%S") then
@@ -502,6 +513,7 @@ function parser.parse(text)
                     table.insert(html, "</code></pre>")
                     block_type = nil
                     fence_length = nil
+                    fence_char = nil
                 end
                 if current_type == "ol" and ol_start and ol_start ~= 1 then
                     table.insert(html, string.format('<ol start="%d">', ol_start))

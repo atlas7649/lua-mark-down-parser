@@ -15,7 +15,7 @@ A simple, lightweight Markdown to HTML converter written in pure Lua.
 - Images (![alt](url))
 - Hyperlinks ([text](url))
 - Inline Code (`code`)
-- Fenced and Indented Code Blocks
+- Fenced and Indented Code Blocks (``` or ~~~)
 - Tables
 - Horizontal Rules (---, ***, ___)
 - Strikethrough (~~text~~)
