@@ -471,8 +471,8 @@ function parser.parse(text)
         local list_leading = line:match("^(%s*)") or ""
         local ul_match, ol_match
         if #list_leading <= 3 then
-            ul_match = line:match("^%s*-%s+(.-)$")
-            ol_match = line:match("^%s*%d+%.%s+(.-)$")
+            ul_match = line:match("^%s*[-*+]%s+(.-)$")
+            ol_match = line:match("^%s*%d+[.)]%s+(.-)$")
         end
         if ul_match or ol_match then
             local current_type = ul_match and "ul" or "ol"
@@ -481,7 +481,7 @@ function parser.parse(text)
 
             local ol_start = nil
             if current_type == "ol" then
-                ol_start = tonumber(line:match("^%s*(%d+)%.") or "")
+                ol_start = tonumber(line:match("^%s*(%d+)[.)]"))
             end
 
             -- Close any open blockquote before starting a list.

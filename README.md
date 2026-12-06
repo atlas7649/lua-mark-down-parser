@@ -6,8 +6,8 @@ A simple, lightweight Markdown to HTML converter written in pure Lua.
 - Headers (#)
 - Bold (**)
 - Italic (*)
-- Unordered Lists (-)
-- Ordered Lists (1., optional start number)
+- Unordered Lists (-, *, +)
+- Ordered Lists (1. or 1), optional start number)
 - Task Lists (- [ ] / - [x])
 - Blockquotes (>)
 - Nested Blockquotes
