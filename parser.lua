@@ -413,16 +413,19 @@ function parser.parse(text)
                     local row = row_text:match("^%s*(.-)%s*$")
                     row = row:gsub("^|", ""):gsub("|$", "")
 
-                    -- Split by pipe manually to handle empty cells
+                    -- Split by pipe manually to handle empty cells and escaped pipes
                     local cells = {}
                     local current = ""
-                    for char in row:gmatch(".") do
-                        if char == "|" then
+                    local k = 1
+                    while k <= #row do
+                        local char = row:sub(k, k)
+                        if char == "|" and count_preceding_backslashes(row, k) % 2 == 0 then
                             table.insert(cells, current)
                             current = ""
                         else
                             current = current .. char
                         end
+                        k = k + 1
                     end
                     table.insert(cells, current)
 

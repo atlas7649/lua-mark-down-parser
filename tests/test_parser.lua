@@ -115,7 +115,7 @@ assert_eq(parser.inline("\\a"), "\\a")
 assert_eq(parser.inline("a\r\nb"), "a\nb")
 
 assert_eq(parser.inline("``a`"), "``a`")
-assert_eq(parser.inline("```") , "```")
+assert_eq(parser.inline("```"), "```")
 
 assert_eq(parser.parse("3. three\n4. four"), "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>")
 assert_eq(parser.parse("1. one"), "<ol>\n<li>one</li>\n</ol>")
@@ -131,5 +131,9 @@ assert_eq(parser.parse("* star"), "<ul>\n<li>star</li>\n</ul>")
 assert_eq(parser.parse("+ plus"), "<ul>\n<li>plus</li>\n</ul>")
 assert_eq(parser.parse("1) one"), "<ol>\n<li>one</li>\n</ol>")
 assert_eq(parser.parse("3) three\n4) four"), "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>")
+
+-- Escaped pipes in table cells are preserved as cell content.
+local escaped_pipe_table = parser.parse("| a\\|b | c |\n|---|---|\n| 1 | 2 |")
+assert_contains(escaped_pipe_table, "<th>a|b</th>")
 
 print("all parser tests passed")
