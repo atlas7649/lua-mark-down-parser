@@ -358,7 +358,18 @@ function parser.parse(text)
         local setext_stripped = line:gsub("%s", "")
         local line_is_hr = #setext_stripped >= 3 and (setext_stripped:match("^%-+$") or setext_stripped:match("^%*+$") or setext_stripped:match("^_+$"))
         local setext_leading = line:match("^(%s*)") or ""
-        if #setext_leading <= 3 and not line_is_hr and line:match("%S") and i < #lines then
+        local setext_candidate = true
+        if line:match("^%s*[-*+]%s+") or line:match("^%s*%d+[.)]%s+") then
+            setext_candidate = false
+        end
+        local setext_gt_pos = line:find(">", 1, true)
+        if setext_gt_pos and setext_gt_pos <= 4 then
+            setext_candidate = false
+        end
+        if line:match("^%s*|") then
+            setext_candidate = false
+        end
+        if #setext_leading <= 3 and not line_is_hr and setext_candidate and line:match("%S") and i < #lines then
             local next_line = lines[i+1]
             local next_leading = next_line and next_line:match("^(%s*)") or ""
             if #next_leading <= 3 and next_line and next_line:match("^%s*=+%s*$") then

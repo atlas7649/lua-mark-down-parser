@@ -136,4 +136,9 @@ assert_eq(parser.parse("3) three\n4) four"), "<ol start=\"3\">\n<li>three</li>\n
 local escaped_pipe_table = parser.parse("| a\\|b | c |\n|---|---|\n| 1 | 2 |")
 assert_contains(escaped_pipe_table, "<th>a|b</th>")
 
+-- Setext headers must not consume list, blockquote, or table lines.
+assert_eq(parser.parse("- item\n---"), "<ul>\n<li>item</li>\n</ul>\n<hr />")
+assert_eq(parser.parse("> quote\n---"), "<blockquote>\nquote\n</blockquote>\n<hr />")
+assert_eq(parser.parse("Hello\n---"), "<h2>Hello</h2>")
+
 print("all parser tests passed")
