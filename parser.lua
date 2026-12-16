@@ -362,6 +362,9 @@ function parser.parse(text)
         if line:match("^%s*[-*+]%s+") or line:match("^%s*%d+[.)]%s+") then
             setext_candidate = false
         end
+        if line:match("^%s*[`~][`~][`~]") then
+            setext_candidate = false
+        end
         local setext_gt_pos = line:find(">", 1, true)
         if setext_gt_pos and setext_gt_pos <= 4 then
             setext_candidate = false
@@ -422,7 +425,12 @@ function parser.parse(text)
 
                     -- Remove leading/trailing whitespace, then leading and trailing pipes
                     local row = row_text:match("^%s*(.-)%s*$")
-                    row = row:gsub("^|", ""):gsub("|$", "")
+                    if row:sub(1, 1) == "|" then
+                        row = row:sub(2)
+                    end
+                    if #row > 0 and row:sub(#row, #row) == "|" and count_preceding_backslashes(row, #row) % 2 == 0 then
+                        row = row:sub(1, #row - 1)
+                    end
 
                     -- Split by pipe manually to handle empty cells and escaped pipes
                     local cells = {}
