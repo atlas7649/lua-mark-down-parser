@@ -365,11 +365,17 @@ function parser.parse(text)
         if line:match("^%s*[`~][`~][`~]") then
             setext_candidate = false
         end
-        local setext_gt_pos = line:find(">", 1, true)
-        if setext_gt_pos and setext_gt_pos <= 4 then
+        -- Only an actual blockquote marker at the start of the line prevents a
+        -- setext header; a '>' appearing later in the heading text is allowed.
+        if line:match("^%s*>") then
             setext_candidate = false
         end
         if line:match("^%s*|") then
+            setext_candidate = false
+        end
+        -- Tab-indented (and four-space-indented) lines are code blocks, not
+        -- setext heading text.
+        if line:match("^    ") or line:match("^\t") then
             setext_candidate = false
         end
         if #setext_leading <= 3 and not line_is_hr and setext_candidate and line:match("%S") and i < #lines then

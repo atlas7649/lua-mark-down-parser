@@ -115,7 +115,7 @@ assert_eq(parser.inline("\\a"), "\\a")
 assert_eq(parser.inline("a\r\nb"), "a\nb")
 
 assert_eq(parser.inline("``a`"), "``a`")
-assert_eq(parser.inline("```"), "```")
+assert_eq(parser.inline("```") , "```")
 
 assert_eq(parser.parse("3. three\n4. four"), "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>")
 assert_eq(parser.parse("1. one"), "<ol>\n<li>one</li>\n</ol>")
@@ -140,5 +140,11 @@ assert_contains(escaped_pipe_table, "<th>a|b</th>")
 assert_eq(parser.parse("- item\n---"), "<ul>\n<li>item</li>\n</ul>\n<hr />")
 assert_eq(parser.parse("> quote\n---"), "<blockquote>\nquote\n</blockquote>\n<hr />")
 assert_eq(parser.parse("Hello\n---"), "<h2>Hello</h2>")
+
+-- A '>' that is not a blockquote marker may appear in setext heading text.
+assert_eq(parser.parse("x > y\n---"), "<h2>x &gt; y</h2>")
+
+-- Tab-indented lines remain code blocks rather than setext headers.
+assert_eq(parser.parse("\tcode\n---"), "<pre><code>\ncode\n</code></pre>\n<hr />")
 
 print("all parser tests passed")
