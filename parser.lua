@@ -378,6 +378,15 @@ function parser.parse(text)
         if line:match("^    ") or line:match("^\t") then
             setext_candidate = false
         end
+        -- ATX headings are block constructs, not paragraph text, so they
+        -- cannot be reinterpreted as setext heading text.
+        local atx_leading, atx_hashes = line:match("^(%s*)(#+)")
+        if atx_leading and #atx_leading <= 3 and atx_hashes and #atx_hashes <= 6 then
+            local atx_rest = line:sub(#atx_leading + #atx_hashes + 1)
+            if atx_rest == "" or atx_rest:match("^%s") then
+                setext_candidate = false
+            end
+        end
         if #setext_leading <= 3 and not line_is_hr and setext_candidate and line:match("%S") and i < #lines then
             local next_line = lines[i+1]
             local next_leading = next_line and next_line:match("^(%s*)") or ""
