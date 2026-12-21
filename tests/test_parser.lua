@@ -147,6 +147,9 @@ assert_eq(parser.parse("x > y\n---"), "<h2>x &gt; y</h2>")
 -- Tab-indented lines remain code blocks rather than setext headers.
 assert_eq(parser.parse("\tcode\n---"), "<pre><code>\ncode\n</code></pre>\n<hr />")
 
+-- Tab-indented setext underlines remain code, not headings.
+assert_eq(parser.parse("Hello\n\t---"), "<p>Hello</p>\n<pre><code>\n---\n</code></pre>")
+
 -- ATX headings remain headings rather than setext heading text.
 assert_eq(parser.parse("# Foo\n---"), "<h1>Foo</h1>\n<hr />")
 

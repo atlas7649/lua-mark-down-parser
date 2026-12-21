@@ -285,10 +285,10 @@ function parser.parse(text)
         if not fence_ticks then
             fence_leading, fence_ticks = line:match("^(%s*)(~~~+)")
         end
-        if fence_leading and #fence_leading <= 3 and fence_ticks then
+        if fence_leading and not fence_leading:find("\t", 1, true) and #fence_leading <= 3 and fence_ticks then
             if block_type == "fenced" then
                 local rest = line:sub(#fence_leading + #fence_ticks + 1)
-                if #fence_leading <= 3 and rest:match("^%s*$") and #fence_ticks >= (fence_length or 3) and fence_ticks:sub(1, 1) == fence_char then
+                if fence_leading and not fence_leading:find("\t", 1, true) and #fence_leading <= 3 and rest:match("^%s*$") and #fence_ticks >= (fence_length or 3) and fence_ticks:sub(1, 1) == fence_char then
                     table.insert(html, "</code></pre>")
                     block_type = nil
                     fence_length = nil
@@ -343,7 +343,7 @@ function parser.parse(text)
 
         -- Headers (ATX style)
         local leading, hashes = line:match("^(%s*)(#+)")
-        if leading and #leading <= 3 and hashes and #hashes <= 6 then
+        if leading and not leading:find("\t", 1, true) and #leading <= 3 and hashes and #hashes <= 6 then
             local rest = line:sub(#leading + #hashes + 1)
             if rest == "" or rest:match("^%s") then
                 close_blocks()
@@ -378,24 +378,27 @@ function parser.parse(text)
         if line:match("^    ") or line:match("^\t") then
             setext_candidate = false
         end
+        if setext_leading:find("\t", 1, true) then
+            setext_candidate = false
+        end
         -- ATX headings are block constructs, not paragraph text, so they
         -- cannot be reinterpreted as setext heading text.
         local atx_leading, atx_hashes = line:match("^(%s*)(#+)")
-        if atx_leading and #atx_leading <= 3 and atx_hashes and #atx_hashes <= 6 then
+        if atx_leading and not atx_leading:find("\t", 1, true) and #atx_leading <= 3 and atx_hashes and #atx_hashes <= 6 then
             local atx_rest = line:sub(#atx_leading + #atx_hashes + 1)
             if atx_rest == "" or atx_rest:match("^%s") then
                 setext_candidate = false
             end
         end
-        if #setext_leading <= 3 and not line_is_hr and setext_candidate and line:match("%S") and i < #lines then
+        if not setext_leading:find("\t", 1, true) and #setext_leading <= 3 and not line_is_hr and setext_candidate and line:match("%S") and i < #lines then
             local next_line = lines[i+1]
             local next_leading = next_line and next_line:match("^(%s*)") or ""
-            if #next_leading <= 3 and next_line and next_line:match("^%s*=+%s*$") then
+            if not next_leading:find("\t", 1, true) and #next_leading <= 3 and next_line and next_line:match("^%s*=+%s*$") then
                 close_blocks()
                 table.insert(html, string.format("<h1>%s</h1>", parser.inline(line:match("^%s*(.-)%s*$"))))
                 i = i + 1
                 goto continue
-            elseif #next_leading <= 3 and next_line and next_line:match("^%s*%-+%s*$") then
+            elseif not next_leading:find("\t", 1, true) and #next_leading <= 3 and next_line and next_line:match("^%s*%-+%s*$") then
                 close_blocks()
                 table.insert(html, string.format("<h2>%s</h2>", parser.inline(line:match("^%s*(.-)%s*$"))))
                 i = i + 1
@@ -406,7 +409,7 @@ function parser.parse(text)
         -- Horizontal Rule / Thematic Break
         local hr_stripped = line:gsub("%s", "")
         local hr_leading = line:match("^(%s*)") or ""
-        if #hr_leading <= 3 and #hr_stripped >= 3 and (hr_stripped:match("^%-+$") or hr_stripped:match("^%*+$") or hr_stripped:match("^_+$")) then
+        if not hr_leading:find("\t", 1, true) and #hr_leading <= 3 and #hr_stripped >= 3 and (hr_stripped:match("^%-+$") or hr_stripped:match("^%*+$") or hr_stripped:match("^_+$")) then
             close_blocks()
             table.insert(html, "<hr />")
             goto continue
@@ -414,13 +417,13 @@ function parser.parse(text)
 
         -- Tables
         local table_leading = line:match("^(%s*)") or ""
-        if #table_leading <= 3 and line:match("^%s*|") then
+        if not table_leading:find("\t", 1, true) and #table_leading <= 3 and line:match("^%s*|") then
             close_blocks()
             local table_lines = {line}
             local j = i + 1
             while j <= #lines and lines[j]:match("^%s*|") do
                 local row_leading = lines[j]:match("^(%s*)") or ""
-                if #row_leading > 3 then
+                if row_leading:find("\t", 1, true) or #row_leading > 3 then
                     break
                 end
                 table.insert(table_lines, lines[j])
@@ -507,7 +510,7 @@ function parser.parse(text)
         -- Lists
         local list_leading = line:match("^(%s*)") or ""
         local ul_match, ol_match
-        if #list_leading <= 3 then
+        if not list_leading:find("\t", 1, true) and #list_leading <= 3 then
             ul_match = line:match("^%s*[-*+]%s+(.-)$")
             ol_match = line:match("^%s*%d+[.)]%s+(.-)$")
         end
