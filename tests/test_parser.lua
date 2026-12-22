@@ -115,7 +115,7 @@ assert_eq(parser.inline("\\a"), "\\a")
 assert_eq(parser.inline("a\r\nb"), "a\nb")
 
 assert_eq(parser.inline("``a`"), "``a`")
-assert_eq(parser.inline("```") , "```")
+assert_eq(parser.inline("```"), "```")
 
 assert_eq(parser.parse("3. three\n4. four"), "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>")
 assert_eq(parser.parse("1. one"), "<ol>\n<li>one</li>\n</ol>")
@@ -152,5 +152,11 @@ assert_eq(parser.parse("Hello\n\t---"), "<p>Hello</p>\n<pre><code>\n---\n</code>
 
 -- ATX headings remain headings rather than setext heading text.
 assert_eq(parser.parse("# Foo\n---"), "<h1>Foo</h1>\n<hr />")
+
+-- Indented code blocks may use spaces followed by a tab.
+local mixed_tab_code = parser.parse(" \thello\n \tworld")
+assert_contains(mixed_tab_code, "<pre><code>")
+assert_contains(mixed_tab_code, "hello")
+assert_contains(mixed_tab_code, "world")
 
 print("all parser tests passed")

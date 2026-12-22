@@ -13,6 +13,9 @@ end
 
 local function is_table_separator(row_text)
     local leading = row_text:match("^(%s*)") or ""
+    if leading:find("\t", 1, true) then
+        return false
+    end
     if #leading > 3 then
         return false
     end
@@ -53,6 +56,23 @@ local function count_preceding_backslashes(text, pos)
         i = i - 1
     end
     return count
+end
+
+local function indented_code_indent(line)
+    if line:sub(1, 4) == "    " then
+        return "    "
+    end
+
+    local spaces = line:match("^( *)\t")
+    if spaces and #spaces <= 3 then
+        return spaces .. "\t"
+    end
+
+    if line:sub(1, 1) == "\t" then
+        return "\t"
+    end
+
+    return nil
 end
 
 local function inline_render(text)
@@ -308,7 +328,8 @@ function parser.parse(text)
         end
 
         -- Indented Code Block
-        if block_type ~= "fenced" and (line:match("^    ") or line:match("^\t")) then
+        local code_indent = indented_code_indent(line)
+        if block_type ~= "fenced" and code_indent then
             if block_type ~= "indented" then
                 close_blocks()
                 table.insert(html, "<pre><code>")
@@ -316,10 +337,10 @@ function parser.parse(text)
                 fence_length = nil
                 fence_char = nil
             end
-            local content = line:match("^    (.-)$") or line:match("^\t(.-)$") or ""
+            local content = line:sub(#code_indent + 1)
             table.insert(html, html_escape(content))
             goto continue
-        elseif block_type == "indented" and not (line:match("^    ") or line:match("^\t")) and line:match("%S") then
+        elseif block_type == "indented" and not indented_code_indent(line) and line:match("%S") then
             table.insert(html, "</code></pre>")
             block_type = nil
             fence_length = nil
