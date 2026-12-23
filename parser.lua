@@ -36,7 +36,19 @@ local function is_table_separator(row_text)
         local pipe = inner:find("|", pos, true)
         local cell = pipe and inner:sub(pos, pipe - 1) or inner:sub(pos)
         local trimmed = cell:match("^%s*(.-)%s*$")
-        if not trimmed or not trimmed:match("^:?---+:?$") then
+        if not trimmed then
+            return false
+        end
+        -- A table separator cell must contain at least three hyphens,
+        -- optionally surrounded by a single alignment colon on either side.
+        local core = trimmed
+        if core:sub(1, 1) == ":" then
+            core = core:sub(2)
+        end
+        if #core > 0 and core:sub(#core, #core) == ":" then
+            core = core:sub(1, #core - 1)
+        end
+        if core == "" or not core:match("^%-+$") or #core < 3 then
             return false
         end
         if not pipe then
